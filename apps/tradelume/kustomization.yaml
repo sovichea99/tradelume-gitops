@@ -26,7 +26,7 @@ configMapGenerator:
       - DB_HOST=postgres
       - POSTGRES_DB=tradelume
       - POSTGRES_USER=tradelume
-      - PRICE_PROVIDER=fake
+      - PRICE_PROVIDER=tiingo
       # true only while the owner signs up.
       - REGISTRATION_OPEN=false
       # Cloudflare sets it. The server must have no open web ports.
