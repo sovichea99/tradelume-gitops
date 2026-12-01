@@ -13,8 +13,9 @@ spec:
             pathType: Prefix
             backend:
               service: { name: backend, port: { number: 8080 } }
+          # Not Exact: Traefik prefers the longest rule, and an exact one is shorter than that of "/".
           - path: /ws
-            pathType: Exact
+            pathType: Prefix
             backend:
               service: { name: backend, port: { number: 8080 } }
           - path: /
