@@ -8,6 +8,9 @@ What runs on k3s. Argo CD keeps the cluster like the `main` branch.
 | `apps/tradelume/kustomization.yaml` | Image tags and settings |
 | `apps/tradelume/sealed-secret.yaml` | Passwords, encrypted for this cluster only |
 
+## Server
+`server/cri-containerd.apparmor.d` goes to `/etc/apparmor.d/` on servers with Ubuntu 26.04. Without it, containers there can't signal their own processes, and PostgreSQL does not start.
+
 ## Release
 Change both tags in `apps/tradelume/kustomization.yaml`, commit and push. Argo CD notices within a few minutes.
 
