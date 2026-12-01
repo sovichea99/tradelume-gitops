@@ -1,0 +1,23 @@
+# HTTPS ends at Cloudflare. The health addresses of the backend are not reachable from outside.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tradelume
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tradelume.sovichea-dev.site
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: backend, port: { number: 8080 } }
+          - path: /ws
+            pathType: Exact
+            backend:
+              service: { name: backend, port: { number: 8080 } }
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 3000 } }

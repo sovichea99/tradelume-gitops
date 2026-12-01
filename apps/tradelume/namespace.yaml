@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tradelume
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    # Deleting it would delete the database.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false

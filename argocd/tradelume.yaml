@@ -1,0 +1,19 @@
+# Applied once by hand. From then on Argo CD keeps the cluster like this repository.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tradelume
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:sovichea99/tradelume-gitops.git
+    targetRevision: main
+    path: apps/tradelume
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tradelume
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

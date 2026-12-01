@@ -1,0 +1,7 @@
+# Secrets are only allowed in sealed form (apps/tradelume/sealed-secret.yaml).
+*.key
+*.pem
+.env*
+secret.yaml
+kubeconfig*
+.DS_Store

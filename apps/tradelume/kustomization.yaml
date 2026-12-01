@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tradelume
+
+resources:
+  - namespace.yaml
+  - sealed-secret.yaml
+  - network-policy.yaml
+  - postgres.yaml
+  - backend.yaml
+  - frontend.yaml
+  - ingress.yaml
+
+# A new release: change both tags, commit and push.
+images:
+  - name: senji99/tradelume-backend
+    newTag: aff3846
+  - name: senji99/tradelume-ui
+    newTag: aff3846
+
+# A change here gives the config another name, so the backend restarts with it. No secrets here.
+configMapGenerator:
+  - name: backend-config
+    literals:
+      - APP_ORIGIN=https://tradelume.sovichea-dev.site
+      - DB_HOST=postgres
+      - POSTGRES_DB=tradelume
+      - POSTGRES_USER=tradelume
+      - PRICE_PROVIDER=fake
+      # true only while the owner signs up.
+      - REGISTRATION_OPEN=false
+      # Cloudflare sets it. The server must have no open web ports.
+      - CLIENT_IP_HEADER=CF-Connecting-IP
