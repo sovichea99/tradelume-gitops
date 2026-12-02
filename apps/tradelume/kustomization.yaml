@@ -10,7 +10,6 @@ resources:
   - backend.yaml
   - frontend.yaml
   - ingress.yaml
-  - backup.yaml
 
 # A new release: change both tags, commit and push.
 images:
@@ -21,13 +20,6 @@ images:
 
 # A change here gives the config another name, so the backend restarts with it. No secrets here.
 configMapGenerator:
-  # Where the nightly backups go. The server role may write and read there, not delete.
-  - name: backup-config
-    options:
-      disableNameSuffixHash: true
-    literals:
-      - BUCKET=CHANGE_ME
-      - AWS_REGION=CHANGE_ME
   - name: backend-config
     literals:
       - APP_ORIGIN=https://tradelume.sovichea-dev.site
