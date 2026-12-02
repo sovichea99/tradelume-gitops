@@ -16,7 +16,7 @@ images:
   - name: senji99/tradelume-backend
     newTag: aff3846
   - name: senji99/tradelume-ui
-    newTag: 7401e6f
+    newTag: 90fe259
 
 # A change here gives the config another name, so the backend restarts with it. No secrets here.
 configMapGenerator:
