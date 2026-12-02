@@ -1,0 +1,82 @@
+# Not part of the app. Run by hand:  kubectl -n tradelume create -f restore-check.yaml
+# Loads the newest backup into a throwaway database and compares the counts with the live one. Changes nothing.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: restore-check-
+  namespace: tradelume
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: backup
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: download
+          image: amazon/aws-cli:2.43.1
+          command:
+            - bash
+            - -ec
+            - |
+              newest=$(aws s3 ls "s3://$BUCKET/" | awk '{print $2}' | sort | tail -1)
+              echo "Newest backup: $newest"
+              aws s3 cp "s3://$BUCKET/${newest}db.dump" /work/db.dump
+              aws s3 cp "s3://$BUCKET/${newest}uploads.tar.gz" /work/uploads.tar.gz
+          envFrom:
+            - configMapRef:
+                name: backup-config
+          env:
+            - name: HOME
+              value: /tmp
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: work
+              mountPath: /work
+            - name: home
+              mountPath: /tmp
+      containers:
+        - name: check
+          image: postgres:17.12-alpine
+          command:
+            - sh
+            - -ec
+            - |
+              count() { psql -h "$1" -U "$2" -d "$3" -Atc "select (select count(*) from users) || ' users, ' || (select count(*) from trades) || ' trades, ' || (select count(*) from accounts) || ' accounts'"; }
+              initdb -D /work/pg -U check >/dev/null
+              pg_ctl -D /work/pg -o "-k /work -c listen_addresses=''" -w start >/dev/null
+              createdb -h /work -U check restored
+              pg_restore -h /work -U check -d restored --no-owner --no-privileges /work/db.dump
+              echo "Backup: $(count /work check restored)"
+              echo "Live:   $(count postgres tradelume tradelume)"
+              echo "Screenshots in the backup: $(tar -tzf /work/uploads.tar.gz | grep -vc '/$')"
+              pg_ctl -D /work/pg -w stop >/dev/null
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tradelume-secrets
+                  key: POSTGRES_PASSWORD
+          securityContext: *locked
+          volumeMounts:
+            - name: work
+              mountPath: /work
+      volumes:
+        - name: work
+          emptyDir: {}
+        - name: home
+          emptyDir: {}

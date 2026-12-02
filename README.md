@@ -19,6 +19,6 @@ Change both tags in `apps/tradelume/kustomization.yaml`, commit and push. Argo C
 
 ## Rules
 - No plain secrets. Only `kubeseal` output.
-- Never delete the namespace or the volumes: they hold the database and the screenshots, and there are no backups yet.
+- Never delete the namespace or the volumes: they hold the database and the screenshots. Backups are in S3 for 30 days (`apps/tradelume/backup.yaml`); check them with `jobs/restore-check.yaml`.
 - The database password in the sealed secret is only used when the database is created. To change it, change it in PostgreSQL too.
 - Keep a copy of the sealing key outside the cluster. Without it, the sealed secrets can't be opened on a new server.
