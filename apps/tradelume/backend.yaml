@@ -70,6 +70,12 @@ spec:
                   name: tradelume-secrets
                   key: PRICE_API_KEY
                   optional: true
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tradelume-secrets
+                  key: TELEGRAM_BOT_TOKEN
+                  optional: true
           ports:
             - containerPort: 8080
           startupProbe:
